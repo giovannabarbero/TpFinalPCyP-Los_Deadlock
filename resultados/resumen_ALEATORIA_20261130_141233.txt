@@ -1,0 +1,16 @@
+REPORTE DE EJECUCIÓN - RED DE PETRI PSP
+Política utilizada       : 0 (ALEATORIA)
+Cantidad total de hilos  : 9
+  - Hilo-SA-Admision-1 -> estado final: TERMINATED
+  - Hilo-SA-Admision-2 -> estado final: TERMINATED
+  - Hilo-SA-Admision-3 -> estado final: TERMINATED
+  - Hilo-SB-Tarjeta -> estado final: TERMINATED
+  - Hilo-SC-AltoRiesgo -> estado final: TERMINATED
+  - Hilo-SD-Transferencia -> estado final: TERMINATED
+  - Hilo-SE-Liquidacion-1 -> estado final: TERMINATED
+  - Hilo-SE-Liquidacion-2 -> estado final: TERMINATED
+  - Hilo-SE-Liquidacion-3 -> estado final: TERMINATED
+Tiempo total ejecución   : 26.603 segundos
+Total disparos logueados : 997
+Archivo log de disparos  : resultados\disparos_ALEATORIA_20261130_141233.log
+Archivo log de decisiones: resultados\decisiones_ALEATORIA_20261130_141233.log
