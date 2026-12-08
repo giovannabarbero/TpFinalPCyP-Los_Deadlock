@@ -1,5 +1,6 @@
 package ar.edu.fcefyn.pcp.tp2.app;
 
+
 import ar.edu.fcefyn.pcp.tp2.api.MonitorInterface;
 import ar.edu.fcefyn.pcp.tp2.api.PetriNetConfig;
 import ar.edu.fcefyn.pcp.tp2.solution.PoliticaAleatoria;
@@ -8,6 +9,9 @@ import ar.edu.fcefyn.pcp.tp2.api.Politica;
 import ar.edu.fcefyn.pcp.tp2.solution.FileTransitionLogger;
 import ar.edu.fcefyn.pcp.tp2.solution.Monitor;
 import ar.edu.fcefyn.pcp.tp2.solution.SegmentWorker;
+
+import ar.edu.fcefyn.pcp.tp2.utilities.ResultadoValidacion;
+import ar.edu.fcefyn.pcp.tp2.utilities.ValidadorRegex;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,8 +85,14 @@ public class Main {
         } finally {
             logger.close(); // BufferedWriter will flush and close log even if something happens
         }
-
         verificarFinalizacionHilos(hilos); // goto function - checks if any thread is alive to alert
+
+        // --- VALIDACIÓN POST-EJECUCIÓN DEL LOG ---
+        ValidadorRegex validador = new ValidadorRegex();
+        ResultadoValidacion resultadoValidacion = validador.validarArchivo(
+                rutaLogDisparos,
+                config.objetivoInvariantes()
+        );
 
         double duracionSegundos = (finNs - inicioNs) / 1_000_000_000.0; // calculate runtime
         guardarResumenEjecucion(
@@ -93,8 +103,17 @@ public class Main {
                 duracionSegundos,
                 logger.getTotalDisparos(),
                 rutaLogDisparos,
-                rutaLogDecisiones
+                rutaLogDecisiones,
+                resultadoValidacion
         ); // shows on console and saves the summary
+
+        if (!resultadoValidacion.esValido()) {
+            throw new IllegalStateException("Fallo en la validación de T-invariantes del log: " + resultadoValidacion.getMensaje());
+        }
+
+        verificarFinalizacionHilos(hilos); // goto function - checks if any thread is alive to alert
+
+
     }
 
     private static String obtenerNombrePolitica(int codigoPolitica) {
@@ -151,7 +170,8 @@ public class Main {
             double duracionSegundos,
             long totalDisparos,
             Path rutaLogDisparos,
-            Path rutaLogDecisiones
+            Path rutaLogDecisiones,
+            ResultadoValidacion validacion
     ) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("REPORTE DE EJECUCIÓN - RED DE PETRI PSP\n");
@@ -162,6 +182,11 @@ public class Main {
         }
         sb.append(String.format("Tiempo total ejecución   : %.3f segundos%n", duracionSegundos));
         sb.append("Total disparos logueados : ").append(totalDisparos).append("\n");
+        sb.append("Validación T-invariantes : ").append(validacion.esValido() ? "EXITOSA" : "FALLIDA").append("\n");
+        sb.append("Detalle validación       : ").append(validacion.getMensaje()).append("\n");
+        sb.append("  - Camino 1 (Tarjeta)   : ").append(validacion.getConteoCamino1()).append("\n");
+        sb.append("  - Camino 2 (AltoRiesgo): ").append(validacion.getConteoCamino2()).append("\n");
+        sb.append("  - Camino 3 (Transfer.) : ").append(validacion.getConteoCamino3()).append("\n");
         sb.append("Archivo log de disparos  : ").append(rutaLogDisparos).append("\n");
         sb.append("Archivo log de decisiones: ").append(rutaLogDecisiones).append("\n");
 
